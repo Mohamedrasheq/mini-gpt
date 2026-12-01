@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mini-gpt</title>
+<meta name="description" content="A 30M-parameter GPT built from scratch. Type a start and it continues the text, right in your browser.">
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --line: #e3e3e0;
+    --accent: #6a4cf0; --gen: #6a4cf0; --gen-bg: #f0ecff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --card: #1d1d20; --text: #ececef; --muted: #9b9ba3; --line: #2e2e33;
+      --accent: #a08cff; --gen: #c4b8ff; --gen-bg: #2a2440;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  textarea {
+    width: 100%; min-height: 80px; resize: vertical; padding: 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit;
+  }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  button.main {
+    background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 10px 20px;
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  button.main:disabled { opacity: .5; cursor: default; }
+  .spinner {
+    display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px;
+    border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .cursor { display: inline-block; width: 8px; height: 1.1em; vertical-align: -3px; background: var(--gen); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  button.ghost { background: none; border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 9px 16px; font: inherit; cursor: pointer; }
+  #status { color: var(--muted); font-size: 14px; }
+  .label { font-size: 13px; color: var(--muted); margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .controls label { display: block; font-size: 14px; }
+  .controls output { float: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .controls input { width: 100%; accent-color: var(--accent); }
+  .hint { font-size: 12px; color: var(--muted); }
+  #out { white-space: pre-wrap; word-break: break-word; margin: 0; min-height: 1.5em; }
+  #out .gen { color: var(--gen); background: var(--gen-bg); border-radius: 3px; }
+  .note { font-size: 14px; color: var(--muted); }
+  .note strong { color: var(--text); }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>✍️ mini-gpt</h1>
+  <p class="sub">A 30M-parameter GPT built from scratch and trained on 2 billion tokens of English.
+    Type the start of a text and it continues it. It runs fully in your browser.</p>
+
+  <div class="card">
+    <textarea id="start" placeholder="Type the start of a text…" aria-label="Start of the text">Once upon a time</textarea>
+    <div class="row">
+      <button class="main" id="go" disabled>Write</button>
+      <button class="ghost" id="stop" hidden>Stop</button>
+      <span id="status" role="status">Loading model…</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="label">Try a start</p>
+    <div class="chips" id="examples"></div>
+  </div>
+
+  <div class="card">
+    <div class="controls">
+      <label>Length <output id="nv"></output>
+        <input id="n" type="range" min="20" max="400" step="10" value="150">
+        <span class="hint">new tokens (about ¾ of a word each)</span></label>
+      <label>Temperature <output id="tv"></output>
+        <input id="t" type="range" min="0" max="1.5" step="0.05" value="0.8">
+        <span class="hint">0 = always the most likely word; higher = more surprising</span></label>
+      <label>Top-k <output id="kv"></output>
+        <input id="k" type="range" min="1" max="200" step="1" value="50">
+        <span class="hint">only pick from the k most likely next tokens</span></label>
+    </div>
+  </div>
+
+  <div class="card" id="result" hidden>
+    <p class="label">Output <span id="speed" style="text-transform:none;letter-spacing:0"></span></p>
+    <p id="out"></p>
+  </div>
+
+  <p class="note"><strong>A base model.</strong> It continues text; it doesn't answer questions or follow instructions.
+    The English is fluent, but the facts are often wrong — don't trust what it says.</p>
+  <p class="note">
+    <a href="https://huggingface.co/rasheq/mini-gpt-30m" target="_blank" rel="noopener">Model</a> ·
+    <a href="https://github.com/Mohamedrasheq/mini-gpt" target="_blank" rel="noopener">Code</a> ·
+    8 layers, 512 wide, RoPE, SwiGLU, RMSNorm, own 8k BPE tokenizer · first load downloads about 137 MB (saved by your browser after that)
+  </p>
+</main>
+
+<script type="module">
+  import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs";
+  import { Tokenizer } from "./tokenizer.js";
+  import { generate } from "./generate.js";
+
+  ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+
+  // Local test: serve the folder with the release files in ./hf_release/
+  const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+  const BASE = local ? "./hf_release/" : "https://huggingface.co/rasheq/mini-gpt-30m/resolve/main/";
+  const MODEL_URL = BASE + "onnx/model.onnx", TOKENIZER_URL = BASE + "tokenizer_8k.json";
+  const MODEL_MB = 137;
+
+  const EXAMPLES = ["Once upon a time", "The water cycle is", "The best way to learn a new language is",
+    "Lily found a small box under her bed.", "In the year 1900,", "Photosynthesis is the process"];
+
+  const $ = (id) => document.getElementById(id);
+  const go = $("go"), stop = $("stop"), status = $("status"), out = $("out");
+  for (const [inp, val, fmt] of [["n", "nv", (v) => v], ["t", "tv", (v) => Number(v).toFixed(2)], ["k", "kv", (v) => v]]) {
+    const show = () => { $(val).textContent = fmt($(inp).value); };
+    $(inp).addEventListener("input", show); show();
+  }
+  for (const text of EXAMPLES) {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = text;
+    b.onclick = () => { $("start").value = text; $("start").focus(); };   // fill only; Write starts it
+    $("examples").append(b);
+  }
+
+  // Download once, keep a copy in the browser's cache storage for the next visit
+  async function download(url, onProgress) {
+    let cache = null;
+    try { cache = await caches.open("mini-gpt-v1"); } catch { /* no cache storage (e.g. private window) */ }
+    const hit = cache && await cache.match(url);
+    if (hit) return new Uint8Array(await hit.arrayBuffer());
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${res.status} for ${url}`);
+    const total = Number(res.headers.get("content-length")) || 0;
+    const reader = res.body.getReader();
+    const chunks = []; let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      onProgress?.(got, total);
+    }
+    const bytes = new Uint8Array(got); let o = 0;
+    for (const c of chunks) { bytes.set(c, o); o += c.length; }
+    try { await cache?.put(url, new Response(bytes)); } catch { /* cache full: fine, download again next time */ }
+    return bytes;
+  }
+
+  let session, tok;
+  try {
+    const merges = JSON.parse(new TextDecoder().decode(await download(TOKENIZER_URL)));
+    tok = new Tokenizer(merges);
+    const model = await download(MODEL_URL, (got, total) => {
+      status.textContent = `Loading model… ${Math.round(got / 1e6)} / ${total ? Math.round(total / 1e6) : MODEL_MB} MB`;
+    });
+    status.textContent = "Starting…";
+    session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"] });
+    status.textContent = "Ready";
+    go.disabled = false;
+  } catch (e) {
+    status.textContent = `Could not load the model. Please refresh the page. (${e?.message || e})`;
+    console.error(e);
+  }
+
+  async function nextScores(ids) {
+    const input = new ort.Tensor("int64", BigInt64Array.from(ids, BigInt), [1, ids.length]);
+    return (await session.run({ input_ids: input })).logits.data;
+  }
+
+  // The model runs on the page's main thread, so give the browser a moment to draw the screen
+  const paint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+
+  let stopped = false;
+  stop.onclick = () => { stopped = true; };
+
+  async function write() {
+    const start = $("start").value;
+    if (!session || go.disabled || !start.trim()) return;
+    const startIds = tok.encode(start);
+    // Faded button + spinner + blinking cursor until the first word arrives
+    go.disabled = true; stop.hidden = false; stopped = false;
+    const spin = document.createElement("span"); spin.className = "spinner";
+    go.replaceChildren(spin, "Thinking…");
+    $("result").hidden = false;
+    $("speed").textContent = "";
+    const startText = tok.decode(startIds);
+    const prefix = document.createTextNode(startText);
+    const gen = document.createElement("span"); gen.className = "gen";
+    const cursor = document.createElement("span"); cursor.className = "cursor";
+    out.replaceChildren(prefix, gen, cursor);
+    status.textContent = "Thinking…";
+    await paint();   // let the spinner show before the model starts
+    const t0 = performance.now(); let n = 0;
+    try {
+      const opts = { nTokens: Number($("n").value), temperature: Number($("t").value), topK: Number($("k").value), eot: tok.eot };
+      for await (const ids of generate(nextScores, startIds, opts)) {
+        if (++n === 1) { go.textContent = "Writing…"; status.textContent = "Writing…"; }
+        gen.textContent = tok.decode(ids).slice(startText.length);
+        $("speed").textContent = `· ${n} tokens · ${(n / ((performance.now() - t0) / 1000)).toFixed(0)} tokens/s`;
+        await paint();   // show this word (and let Stop be clicked) before the next one
+        if (stopped) break;
+      }
+      status.textContent = "Done";
+    } catch (e) {
+      status.textContent = `Something went wrong: ${e?.message || e}`;
+      console.error(e);
+    }
+    cursor.remove();
+    go.textContent = "Write"; go.disabled = false; stop.hidden = true;
+  }
+
+  go.onclick = write;
+  $("start").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) write(); });
+</script>
+</body>
+</html>
