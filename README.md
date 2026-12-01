@@ -1,6 +1,6 @@
 # mini-gpt
 
-**Version 2.0.0** · [Changelog](CHANGELOG.md) · MIT license · Weights: [rasheq/mini-gpt-30m](https://huggingface.co/rasheq/mini-gpt-30m) on Hugging Face
+**Version 2.0.0** · [Changelog](CHANGELOG.md) · MIT license · Weights: [rasheq/mini-gpt-30m](https://huggingface.co/rasheq/mini-gpt-30m) on Hugging Face · **[Try it in your browser](https://huggingface.co/spaces/rasheq/mini-gpt)**
 
 A 30M-parameter GPT language model built from scratch in plain PyTorch and trained on 2 billion
 tokens of English: our own tokenizer, model, data pipeline, training loop and test suite.
