@@ -1,0 +1,209 @@
+{
+  "evals": [
+    {
+      "step": 0,
+      "fineweb": 9.10166049003601,
+      "stories": 9.10253348350525
+    },
+    {
+      "step": 250,
+      "fineweb": 4.359507703781128,
+      "stories": 2.583725607395172
+    },
+    {
+      "step": 500,
+      "fineweb": 3.682150864601135,
+      "stories": 1.9906004786491394
+    },
+    {
+      "step": 750,
+      "fineweb": 3.4820645689964294,
+      "stories": 1.8035022377967835
+    },
+    {
+      "step": 1000,
+      "fineweb": 3.385797607898712,
+      "stories": 1.7153734624385835
+    },
+    {
+      "step": 1250,
+      "fineweb": 3.3203919887542725,
+      "stories": 1.654552561044693
+    },
+    {
+      "step": 1500,
+      "fineweb": 3.272101807594299,
+      "stories": 1.6200466334819794
+    },
+    {
+      "step": 1750,
+      "fineweb": 3.233763062953949,
+      "stories": 1.5902934432029725
+    },
+    {
+      "step": 2000,
+      "fineweb": 3.2034003019332884,
+      "stories": 1.5588204324245454
+    },
+    {
+      "step": 2250,
+      "fineweb": 3.1783130288124086,
+      "stories": 1.5413926541805267
+    },
+    {
+      "step": 2500,
+      "fineweb": 3.1555164098739623,
+      "stories": 1.5213474929332733
+    },
+    {
+      "step": 2750,
+      "fineweb": 3.136740493774414,
+      "stories": 1.5037361204624176
+    },
+    {
+      "step": 3000,
+      "fineweb": 3.118426764011383,
+      "stories": 1.4909073948860168
+    },
+    {
+      "step": 3250,
+      "fineweb": 3.1021029353141785,
+      "stories": 1.4730756282806396
+    },
+    {
+      "step": 3500,
+      "fineweb": 3.0864009499549865,
+      "stories": 1.4628150463104248
+    },
+    {
+      "step": 3750,
+      "fineweb": 3.0721749901771545,
+      "stories": 1.4523402333259583
+    },
+    {
+      "step": 4000,
+      "fineweb": 3.059794616699219,
+      "stories": 1.4418797254562379
+    },
+    {
+      "step": 4250,
+      "fineweb": 3.0471630692481995,
+      "stories": 1.429888117313385
+    },
+    {
+      "step": 4500,
+      "fineweb": 3.0341336727142334,
+      "stories": 1.4192789793014526
+    },
+    {
+      "step": 4750,
+      "fineweb": 3.023529052734375,
+      "stories": 1.4106123805046082
+    },
+    {
+      "step": 5000,
+      "fineweb": 3.01220189332962,
+      "stories": 1.3991585075855255
+    },
+    {
+      "step": 5250,
+      "fineweb": 3.002676224708557,
+      "stories": 1.3935620307922363
+    },
+    {
+      "step": 5500,
+      "fineweb": 2.9934492468833924,
+      "stories": 1.3829633295536041
+    },
+    {
+      "step": 5750,
+      "fineweb": 2.9835351586341856,
+      "stories": 1.3765313267707824
+    },
+    {
+      "step": 6000,
+      "fineweb": 2.97659717798233,
+      "stories": 1.3681360542774201
+    },
+    {
+      "step": 6250,
+      "fineweb": 2.969049799442291,
+      "stories": 1.361443465948105
+    },
+    {
+      "step": 6500,
+      "fineweb": 2.9629826068878176,
+      "stories": 1.356480646133423
+    },
+    {
+      "step": 6750,
+      "fineweb": 2.957825744152069,
+      "stories": 1.3527778565883637
+    },
+    {
+      "step": 7000,
+      "fineweb": 2.9536248683929442,
+      "stories": 1.3481690227985381
+    },
+    {
+      "step": 7250,
+      "fineweb": 2.9497493147850036,
+      "stories": 1.3451303362846374
+    },
+    {
+      "step": 7500,
+      "fineweb": 2.9473943591117857,
+      "stories": 1.3429663598537445
+    },
+    {
+      "step": 7630,
+      "fineweb": 2.945705735683441,
+      "stories": 1.3415312767028809
+    }
+  ],
+  "config": {
+    "vocab_size": 8192,
+    "block_size": 512,
+    "n_layer": 8,
+    "n_head": 8,
+    "n_embd": 512,
+    "ff_hidden": 1408,
+    "rope_base": 10000.0,
+    "qk_norm": true,
+    "attn_gate": true,
+    "n_kv_head": 0,
+    "rope_frac": 1.0,
+    "full_every": 1,
+    "mtp": false,
+    "mtp_weight": 0.3
+  },
+  "args": {
+    "data": "/content/data",
+    "out": "/content/drive/MyDrive/mini-gpt/exp/final",
+    "tokenizer": "data/tokenizer_8k.json",
+    "tokens": 0,
+    "batch_tokens": 262144,
+    "micro": 64,
+    "lr": 0.0015,
+    "min_lr": 0.00015,
+    "warmup": 300,
+    "stories_share": 0.1,
+    "eval_every": 250,
+    "eval_batches": 20,
+    "save_every": 250,
+    "sample_every": 1000,
+    "compile": -1,
+    "speed_test": false,
+    "units_per_hour": 0,
+    "smoke": false,
+    "steps": 0,
+    "seed": 1337,
+    "qk_norm": 1,
+    "attn_gate": 1,
+    "n_kv_head": 0,
+    "rope_frac": 1.0,
+    "full_every": 1,
+    "mtp": 0,
+    "mtp_weight": 0.3
+  }
+}

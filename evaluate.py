@@ -24,6 +24,7 @@ GPT-2 124M (OpenAI, 2019) is scored the same way as a reference; it needs: pip i
 Run:
   .venv/bin/python evaluate.py --model model7     # our model (results/model7/best.pt)
   .venv/bin/python evaluate.py --model gpt2       # GPT-2 124M
+  .venv/bin/python evaluate.py --model v2         # v2: QK-norm + output gate (results/v2/best.pt)
   .venv/bin/python evaluate.py --table            # side-by-side table
   add --quick to try only 200 items per test (nothing saved); --only <tests> to run some tests
 Saves results/benchmarks/<model>.json and results/benchmarks/compare.md
@@ -123,9 +124,17 @@ class LM:
             self.encode, self.start, self.max_len = tok.encode, tok.eos_token_id, 1024
             self.vocab, self.forward = len(tok), lambda x: net(x).logits
         else:                                 # our model (model.py + tokenizer.py)
-            from model import GPT, Config
             from tokenizer import Tokenizer
             ck = torch.load(ckpt or f"results/{name}/best.pt", map_location=device, weights_only=True)
+            from model import Config as Released
+            if not set(ck["config"]) <= set(Released.__dataclass_fields__):   # an experiments/ run (GQA, hybrid, ...)
+                import importlib.util
+                spec = importlib.util.spec_from_file_location("exp_model", Path(__file__).parent / "experiments/model.py")
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                GPT, Config = mod.GPT, mod.Config
+            else:
+                from model import GPT, Config
             net = GPT(Config(**ck["config"])).to(device).eval()
             net.load_state_dict(ck["model"])
             tok = Tokenizer.load(tokenizer or "data/tokenizer_8k.json")
@@ -289,7 +298,7 @@ HEADLINE = [("tinystories", "loss_per_char", None, False), ("fineweb_edu", "loss
             ("arc_easy", "acc_norm", 25, True), ("winogrande", "acc", 50, True)]
 
 
-NAMES = {"model7": "Model 7", "gpt2": "GPT-2"}
+NAMES = {"model7": "Model 7", "v2": "v2", "gpt2": "GPT-2"}
 
 
 def table():
@@ -314,7 +323,7 @@ def table():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="model7", help="model7 (ours, results/model7/best.pt) or gpt2 (GPT-2 124M)")
+    p.add_argument("--model", default="model7", help="v2 or model7 (ours, results/<name>/best.pt) or gpt2 (GPT-2 124M)")
     p.add_argument("--quick", action="store_true")
     p.add_argument("--table", action="store_true")
     p.add_argument("--only", nargs="*", help="run only these tests (merged into saved results)")

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mini-gpt</title>
-<meta name="description" content="A 30M-parameter GPT built from scratch. Type a start and it continues the text, right in your browser.">
+<meta name="description" content="A 32M-parameter GPT built from scratch. Type a start and it continues the text, right in your browser.">
 <style>
   :root {
     --bg: #f7f7f5; --card: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --line: #e3e3e0;
@@ -63,7 +63,7 @@
 <body>
 <main>
   <h1>✍️ mini-gpt</h1>
-  <p class="sub">A 30M-parameter GPT built from scratch and trained on 2 billion tokens of English.
+  <p class="sub">A 32M-parameter GPT (v2) built from scratch and trained on 2 billion tokens of English.
     Type the start of a text and it continues it. It runs fully in your browser.</p>
 
   <div class="card">
@@ -104,7 +104,7 @@
   <p class="note">
     <a href="https://huggingface.co/rasheq/mini-gpt-30m" target="_blank" rel="noopener">Model</a> ·
     <a href="https://github.com/Mohamedrasheq/mini-gpt" target="_blank" rel="noopener">Code</a> ·
-    8 layers, 512 wide, RoPE, SwiGLU, RMSNorm, own 8k BPE tokenizer · first load downloads about 137 MB (saved by your browser after that)
+    8 layers, 512 wide, RoPE, SwiGLU, RMSNorm, QK-norm, attention output gate, own 8k BPE tokenizer · first load downloads about 145 MB (saved by your browser after that)
   </p>
 </main>
 
@@ -119,7 +119,7 @@
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
   const BASE = local ? "./hf_release/" : "https://huggingface.co/rasheq/mini-gpt-30m/resolve/main/";
   const MODEL_URL = BASE + "onnx/model.onnx", TOKENIZER_URL = BASE + "tokenizer_8k.json";
-  const MODEL_MB = 137;
+  const MODEL_MB = 145;
 
   const EXAMPLES = ["Once upon a time", "The water cycle is", "The best way to learn a new language is",
     "Lily found a small box under her bed.", "In the year 1900,", "Photosynthesis is the process"];
@@ -140,7 +140,10 @@
   // Download once, keep a copy in the browser's cache storage for the next visit
   async function download(url, onProgress) {
     let cache = null;
-    try { cache = await caches.open("mini-gpt-v1"); } catch { /* no cache storage (e.g. private window) */ }
+    try {
+      caches.delete("mini-gpt-v1");                                   // the old v1 model: free the space
+      cache = await caches.open("mini-gpt-v2");
+    } catch { /* no cache storage (e.g. private window) */ }
     const hit = cache && await cache.match(url);
     if (hit) return new Uint8Array(await hit.arrayBuffer());
     const res = await fetch(url);
