@@ -1,0 +1,122 @@
+{
+  "evals": [
+    {
+      "step": 0,
+      "fineweb": 9.112895107269287,
+      "stories": 9.114641237258912
+    },
+    {
+      "step": 50,
+      "fineweb": 6.396497201919556,
+      "stories": 4.966290616989136
+    },
+    {
+      "step": 100,
+      "fineweb": 5.51977653503418,
+      "stories": 3.753762364387512
+    },
+    {
+      "step": 150,
+      "fineweb": 4.880830097198486,
+      "stories": 3.1688233971595765
+    },
+    {
+      "step": 200,
+      "fineweb": 4.475068974494934,
+      "stories": 2.7015491247177126
+    },
+    {
+      "step": 250,
+      "fineweb": 4.258879780769348,
+      "stories": 2.476206958293915
+    },
+    {
+      "step": 300,
+      "fineweb": 4.075131678581238,
+      "stories": 2.3103439092636107
+    },
+    {
+      "step": 350,
+      "fineweb": 3.9192691802978517,
+      "stories": 2.179907763004303
+    },
+    {
+      "step": 400,
+      "fineweb": 3.811539149284363,
+      "stories": 2.0913455486297607
+    },
+    {
+      "step": 450,
+      "fineweb": 3.7341448307037353,
+      "stories": 2.0139951765537263
+    },
+    {
+      "step": 500,
+      "fineweb": 3.6728267431259156,
+      "stories": 1.9605051696300506
+    },
+    {
+      "step": 550,
+      "fineweb": 3.6225425601005554,
+      "stories": 1.9093452632427215
+    },
+    {
+      "step": 600,
+      "fineweb": 3.584315598011017,
+      "stories": 1.8759360551834106
+    },
+    {
+      "step": 650,
+      "fineweb": 3.55397253036499,
+      "stories": 1.8455548405647277
+    },
+    {
+      "step": 700,
+      "fineweb": 3.5306737542152407,
+      "stories": 1.8245700299739838
+    },
+    {
+      "step": 750,
+      "fineweb": 3.513914406299591,
+      "stories": 1.8103774189949036
+    },
+    {
+      "step": 763,
+      "fineweb": 3.5113805532455444,
+      "stories": 1.8078726887702943
+    }
+  ],
+  "config": {
+    "vocab_size": 8192,
+    "block_size": 512,
+    "n_layer": 8,
+    "n_head": 8,
+    "n_embd": 512,
+    "ff_hidden": 1408,
+    "rope_base": 10000.0,
+    "qk_norm": false
+  },
+  "args": {
+    "data": "/content/data",
+    "out": "/content/drive/MyDrive/mini-gpt/exp/E0",
+    "tokenizer": "data/tokenizer_8k.json",
+    "tokens": 200000000.0,
+    "batch_tokens": 262144,
+    "micro": 64,
+    "lr": 0.0015,
+    "min_lr": 0.00015,
+    "warmup": 100,
+    "stories_share": 0.1,
+    "eval_every": 50,
+    "eval_batches": 20,
+    "save_every": 500,
+    "sample_every": 1000,
+    "compile": -1,
+    "speed_test": false,
+    "units_per_hour": 0,
+    "smoke": false,
+    "steps": 0,
+    "seed": 1337,
+    "qk_norm": 0
+  }
+}

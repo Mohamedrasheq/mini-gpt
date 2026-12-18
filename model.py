@@ -8,6 +8,11 @@ The model: a GPT (decoder-only transformer) with the three parts most recent sma
   RMSNorm  a simpler LayerNorm: only rescales, no mean subtraction and no bias.
 No biases in the linear layers; the output layer shares its weights with the word table.
 
+v2 adds two switches to attention (both on in mini-gpt-30m v2, both off in model 7):
+  QK-norm  RMSNorm on each head's query and key before RoPE (keeps attention scores steady)
+  gate     each head's answer x sigmoid(gate(x)), so a token can turn a head's answer down
+They cost 2.1M weights (total ~32.0M) and lowered the loss 3.004 -> 2.946 at 2B tokens.
+
 Size (default): 8 layers x 512 wide x 8 heads, 512-token context, 8,192 tokens
   word table 8,192 x 512 = 4.19M | each layer ~3.21M (attention 1.05M + feed-forward 2.16M) | total ~29.9M
 """
@@ -29,6 +34,8 @@ class Config:
     n_embd: int = 512
     ff_hidden: int = 1408
     rope_base: float = 10000.0
+    qk_norm: bool = False      # v2: RMSNorm on each head's q and k before RoPE
+    attn_gate: bool = False    # v2: each head's answer x sigmoid(gate(x)) before the heads are joined
 
 
 def rope_tables(head_dim, length, base):
@@ -51,13 +58,22 @@ class Attention(nn.Module):
         self.n_head, self.head_dim = c.n_head, c.n_embd // c.n_head
         self.qkv = nn.Linear(c.n_embd, 3 * c.n_embd, bias=False)
         self.proj = nn.Linear(c.n_embd, c.n_embd, bias=False)
+        self.use_qk_norm, self.use_gate = c.qk_norm, c.attn_gate
+        if c.qk_norm:                                                # keeps attention scores in a steady range
+            self.q_norm, self.k_norm = nn.RMSNorm(self.head_dim), nn.RMSNorm(self.head_dim)
+        if c.attn_gate:                                              # one 0-1 knob per number of every head's answer
+            self.gate = nn.Linear(c.n_embd, c.n_embd, bias=False)
 
     def forward(self, x, cos, sin):
         B, T, C = x.shape
         q, k, v = self.qkv(x).split(C, dim=2)
         q, k, v = (t.view(B, T, self.n_head, self.head_dim).transpose(1, 2) for t in (q, k, v))
+        if self.use_qk_norm:
+            q, k = self.q_norm(q), self.k_norm(k)
         q, k = rotate(q, cos[:T], sin[:T]), rotate(k, cos[:T], sin[:T])
         y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        if self.use_gate:
+            y = y * torch.sigmoid(self.gate(x)).view(B, T, self.n_head, self.head_dim).transpose(1, 2)
         return self.proj(y.transpose(1, 2).contiguous().view(B, T, C))
 
 

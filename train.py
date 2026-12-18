@@ -32,7 +32,7 @@ from tokenizer import Tokenizer
 
 p = argparse.ArgumentParser()
 p.add_argument("--data", default="data/fineweb")
-p.add_argument("--out", default="results/model7")
+p.add_argument("--out", default="results/v2")
 p.add_argument("--tokenizer", default="data/tokenizer_8k.json")
 p.add_argument("--tokens", type=float, default=0, help="training tokens (default: all in the train files)")
 p.add_argument("--batch_tokens", type=int, default=262_144)
@@ -50,6 +50,8 @@ p.add_argument("--speed_test", action="store_true")
 p.add_argument("--units_per_hour", type=float, default=0, help="speed test: also estimate cloud cost (units per hour)")
 p.add_argument("--smoke", action="store_true")
 p.add_argument("--steps", type=int, default=0, help="stop after this many steps (testing)")
+p.add_argument("--qk_norm", type=int, default=1, help="1 = v2 design; 0 with --attn_gate 0 = model 7")
+p.add_argument("--attn_gate", type=int, default=1, help="output gate on each attention head (v2)")
 args = p.parse_args()
 
 if args.smoke:                                   # tiny everything: a quick check of the whole code path
@@ -61,6 +63,7 @@ if args.smoke:                                   # tiny everything: a quick chec
     cfg = Config(block_size=128, n_layer=2, n_head=4, n_embd=128, ff_hidden=352)
 else:
     cfg = Config()
+cfg.qk_norm, cfg.attn_gate = bool(args.qk_norm), bool(args.attn_gate)
 
 device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
 use_bf16 = device == "cuda" and torch.cuda.is_bf16_supported()

@@ -9,7 +9,7 @@ Run:
 
 Settings: --temperature (0.7 = safer, 1.0 = more varied), --top_k (pick from the k likeliest tokens),
 --tokens (how many to write), --seed (same seed + same settings = same text). Empty line = quit.
-Needs results/model7/best.pt (from train.py) and data/tokenizer_8k.json.
+Needs results/v2/best.pt (from train.py) and data/tokenizer_8k.json.
 """
 
 import argparse
@@ -22,7 +22,7 @@ from tokenizer import Tokenizer
 device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
 
 
-def load(ckpt="results/model7/best.pt", tokenizer="data/tokenizer_8k.json"):
+def load(ckpt="results/v2/best.pt", tokenizer="data/tokenizer_8k.json"):
     ck = torch.load(ckpt, map_location=device, weights_only=True)
     model = GPT(Config(**ck["config"])).to(device).eval()
     model.load_state_dict(ck["model"])

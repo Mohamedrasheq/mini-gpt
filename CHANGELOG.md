@@ -1,5 +1,31 @@
 # Changelog
 
+## 3.0.0 — 2026-12-18
+
+v2 of the model: model 7 plus QK-norm and an attention output gate, both from Qwen3.5, trained on
+the same 2B tokens with the same settings. Weights: [rasheq/mini-gpt-30m](https://huggingface.co/rasheq/mini-gpt-30m) (v2; model 7 is in its history).
+
+### Results
+
+- Validation loss 3.004 → 2.946 (FineWeb-Edu) and 1.382 → 1.342 (TinyStories).
+- Benchmarks: LAMBADA 22.1% → 24.0%, loss per character lower on both test sets; the other tests
+  move by less than the noise.
+
+### Added
+
+- `experiments/`: the tests that chose the v2 design. Each Qwen3.5 feature (QK-norm, output gate,
+  GQA, partial RoPE, Gated DeltaNet hybrid layers, multi-token prediction) trained for 200M tokens
+  against our own baseline, alone and in combination, with a seed run to measure noise. Includes
+  the code, Colab notebooks, every run's log and `LEARNINGS.md`.
+- `model.py`: `qk_norm` and `attn_gate` switches (both off = model 7, so old checkpoints still load).
+- `train.py`: `--qk_norm` and `--attn_gate` (default on); default output folder `results/v2`.
+- `evaluate.py`: `--model v2`, and loading of checkpoints made with `experiments/model.py`.
+
+### Changed
+
+- Browser demo uses v2 and keeps it under a new cache name, so returning visitors get the new model.
+- `chat.py` loads `results/v2/best.pt` by default.
+
 ## 2.0.0 — 2026-11-21
 
 The repo now holds only model 7, with plain file names. The step-by-step history (models 1-6,
