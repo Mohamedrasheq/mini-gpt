@@ -14,6 +14,8 @@ the full experiment code, including the features that were dropped.
 | `colab_batch2.ipynb` | Batch 2: hybrid layers and MTP (4 runs) |
 | `colab_final.ipynb` | final run: QK-norm + gate + full RoPE on the full 2B tokens, compared with model 7 |
 | `colab_bench.ipynb` | benchmarks: new design vs model 7 vs GPT-2, same tests and GPU |
+| `colab_moe.ipynb` | Batch 3: Mixture of Experts, 4 designs vs dense v2 (auto batch size, OOM retry) |
+| `colab_moe_speed.ipynb` | Batch 3 speed check: three ways to compute the experts, dense vs MoE on the same GPU |
 | `check_linear.py` | Batch 2 GPU check: fast linear-attention kernel vs the plain version, all designs build |
 | `sink.py` | attention sink check: share of attention on the first token |
 | `LEARNINGS.md` | what we learned: method, results, reasons, calculations, workflow |
@@ -106,6 +108,59 @@ Then the final design trains on the full 2B tokens and is compared with model 7.
 
 QK-norm + output gate + full RoPE, all full attention, no MTP, trained exactly like model 7:
 **val FineWeb-Edu 2.9457 vs model 7 3.0041 (−0.058); TinyStories 1.3415 vs 1.3819 (−0.040).** Details: `LEARNINGS.md` section 11.
+
+## Batch 3: Mixture of Experts (MoE)
+
+Base: dense v2 (QK-norm + output gate + full RoPE, B9, 3.4312 at 200M tokens). Only the feed-forward part of each
+layer changes: one 1408-unit SwiGLU becomes a set of smaller experts, and a router picks a few of them for each token.
+**Every design uses 1408 feed-forward units per token**, the same as dense, so the work per token stays the same.
+Attention, data, seed, 200M tokens and learning rate are as in Batch 1 and 2. Each run trains from scratch.
+
+| Run | Design | Experts per layer | Used per token | Expert size | Balance | Flags (on top of `--qk_norm 1 --attn_gate 1`) |
+|---|---|---|---|---|---|---|
+| M0 (B9) | dense v2 | – | 1 FFN | 1408 | – | none |
+| M1 | classic | 8 | 2 | 704 | aux loss | `--n_expert 8 --top_k 2` |
+| M2 | fine-grained | 16 | 4 | 352 | aux loss | `--n_expert 16 --top_k 4` |
+| M3 | fine-grained + shared | 16 + 1 always on | 3 + 1 | 352 | aux loss | `--n_expert 16 --top_k 3 --n_shared 1` |
+| M4 | M3 + loss-free bias | 16 + 1 always on | 3 + 1 | 352 | bias | `... --n_shared 1 --balance bias --bias_rate 0.03` |
+
+Results (A100 40GB, 2026-12-23; M4's second half ran on an L4 after a session stop, which changes speed only):
+
+| Run | Val FineWeb-Edu | vs M0 | Val TinyStories | Weights (total / per token) | Tokens/s (A100) | Busiest / quietest expert |
+|---|---|---|---|---|---|---|
+| M0 | 3.4312 | – | 1.7464 | 32.0M / 32.0M | 533K | – |
+| M1 | 3.3212 | −0.110 | 1.6388 | 83.9M / 32M | 301K | x2.20 / x0.58 |
+| **M2** | **3.3089** | **−0.122** | 1.6391 | 84.0M / 32M | 227K | x1.77 / x0.56 |
+| M3 | 3.3181 | −0.113 | 1.6377 | 88.3M / 32M | 235K | x1.86 / x0.62 |
+| M4 | 3.3197 | −0.112 | 1.6451 | 88.3M / 32M | (L4) | **x1.03 / x0.98** |
+
+"x2.20" = that expert got 2.2 times its even share of the picks. No run had a dead expert (one that gets no tokens).
+
+- **Every MoE design beats dense by 0.11–0.12**, about 20× the luck gap (0.0058), at the same work per token.
+- **Best: M2 (16 experts, pick 4).** More, smaller experts beat fewer, bigger ones (M1) by 0.012.
+- **The shared expert slightly hurt here** (M3 vs M2: +0.009). With only 4 slots, giving one to an always-on expert leaves 3 to choose.
+- **Loss-free bias balanced the experts almost perfectly** (x1.03 vs x1.86 with aux loss) at the same quality (M4 vs M3: +0.002, inside the luck gap).
+- **But MoE is about 2× slower** at this size (M2 227K vs dense 533K tokens/s). With the same GPU time, dense reads about 460M tokens
+  and reaches 3.234 (final 2B run at step 1,750, still on its long learning-rate schedule), better than M2's 3.309. So per token MoE wins, per GPU-hour dense wins at 30M.
+
+### Speed check: why is MoE slow? (L4)
+
+Same M2 model, three ways to compute the experts (`--expert_impl`). All three give the same loss and gradients (checked on CPU and GPU).
+
+| Experts computed as | Tokens/s | vs dense |
+|---|---|---|
+| dense v2 (no experts) | 123–125K | 100% |
+| `loop`: one expert after another | 58K | 47% |
+| `padded`: one batched matmul, each expert padded to the busiest | 38K | 31% |
+| `grouped`: one grouped matmul call (`torch._grouped_mm`) | 61K | 49% |
+
+- Grouped matmul made the expert step faster, but the total moved only 58K → 61K.
+- The slow part is the **routing around the experts**: router scores, top-k, sorting tokens by expert, putting them back.
+  It costs about the same whatever the expert size, so with tiny 352-unit experts it is as big as the expert work itself.
+- In large models each expert is much bigger, so the routing share is small. That is where MoE pays off in speed too.
+- A 2B-token M2 run would take about 9.1 h on an L4 (about 25 credits) vs 4.4 h for dense, so it was not run.
+
+Details, curves and the bias-balancing bug: `LEARNINGS.md` section 13.
 
 ## After a Colab session
 
