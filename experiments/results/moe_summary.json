@@ -1,0 +1,52 @@
+{
+  "M0": {
+    "design": "dense v2 (QK-norm + gate + full RoPE)",
+    "fineweb": 3.4312387824058534,
+    "stories": 1.7463835716247558,
+    "vs_M0": 0.0,
+    "verdict": "",
+    "params": "32M/32M",
+    "tokens_per_s": null,
+    "experts": ""
+  },
+  "M1": {
+    "design": "classic: 8 experts, pick 2",
+    "fineweb": 3.3211612343788146,
+    "stories": 1.6387504160404205,
+    "vs_M0": -0.11007754802703884,
+    "verdict": "better",
+    "params": "84M/32M",
+    "tokens_per_s": 301092.7264082285,
+    "experts": "busiest x2.20, quietest x0.58, dead 0"
+  },
+  "M2": {
+    "design": "fine-grained: 16 experts, pick 4",
+    "fineweb": 3.308886730670929,
+    "stories": 1.6390885591506958,
+    "vs_M0": -0.12235205173492458,
+    "verdict": "better",
+    "params": "84M/32M",
+    "tokens_per_s": 226513.86853160808,
+    "experts": "busiest x1.77, quietest x0.56, dead 0"
+  },
+  "M3": {
+    "design": "fine-grained + 1 shared expert",
+    "fineweb": 3.318148744106293,
+    "stories": 1.6377070128917695,
+    "vs_M0": -0.11309003829956055,
+    "verdict": "better",
+    "params": "88M/32M",
+    "tokens_per_s": 234719.78344703594,
+    "experts": "busiest x1.86, quietest x0.62, dead 0"
+  },
+  "M4": {
+    "design": "fine-grained + shared, loss-free bias",
+    "fineweb": 3.319679045677185,
+    "stories": 1.6451467216014861,
+    "vs_M0": -0.11155973672866848,
+    "verdict": "better",
+    "params": "88M/32M",
+    "tokens_per_s": 60285.22191696717,
+    "experts": "busiest x1.03, quietest x0.98, dead 0"
+  }
+}

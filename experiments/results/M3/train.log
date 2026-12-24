@@ -1,0 +1,99 @@
+layers: FFFFFFFF (F full, L linear) | MTP: False
+MoE: 16 experts x 352 units, top 3, shared 1, balance aux | units per token 1408 (dense: 1408)
+device cuda | 16-bit (bf16): True | compiled: True | parameters 88,286,720
+train tokens 200,000,000.0 (FineWeb-Edu 1,800,000,000 + TinyStories 200,000,000) | 262,144 tokens per step (128 x 512 x 4 accumulation) | 763 steps
+  eval step 0: val FineWeb-Edu 9.1253 | val TinyStories 9.1380  <- best, saved
+step     10/763 | loss 8.1249 | lr 1.50e-04 | grad norm 1.53 | 68K tokens/s | about 0.8 h left
+step     20/763 | loss 7.3096 | lr 3.00e-04 | grad norm 0.92 | 228K tokens/s | about 0.2 h left
+step     30/763 | loss 6.6885 | lr 4.50e-04 | grad norm 0.95 | 236K tokens/s | about 0.2 h left
+step     40/763 | loss 6.1521 | lr 6.00e-04 | grad norm 0.45 | 236K tokens/s | about 0.2 h left
+step     50/763 | loss 5.7674 | lr 7.50e-04 | grad norm 0.44 | 236K tokens/s | about 0.2 h left
+  eval step 50: val FineWeb-Edu 5.8618 | val TinyStories 4.3253  <- best, saved | experts: busiest x2.34 of even, quietest x0.51, dead 0
+step     60/763 | loss 5.4885 | lr 9.00e-04 | grad norm 0.53 | 179K tokens/s | about 0.3 h left
+step     70/763 | loss 5.1907 | lr 1.05e-03 | grad norm 0.27 | 236K tokens/s | about 0.2 h left
+step     80/763 | loss 5.1203 | lr 1.20e-03 | grad norm 0.36 | 231K tokens/s | about 0.2 h left
+step     90/763 | loss 4.9372 | lr 1.35e-03 | grad norm 0.30 | 236K tokens/s | about 0.2 h left
+step    100/763 | loss 4.8326 | lr 1.50e-03 | grad norm 0.39 | 236K tokens/s | about 0.2 h left
+  eval step 100: val FineWeb-Edu 4.9625 | val TinyStories 3.1924  <- best, saved | experts: busiest x2.12 of even, quietest x0.48, dead 0
+step    110/763 | loss 4.6672 | lr 1.50e-03 | grad norm 0.24 | 158K tokens/s | about 0.3 h left
+step    120/763 | loss 4.6217 | lr 1.50e-03 | grad norm 0.44 | 231K tokens/s | about 0.2 h left
+step    130/763 | loss 4.4733 | lr 1.49e-03 | grad norm 0.23 | 233K tokens/s | about 0.2 h left
+step    140/763 | loss 4.3598 | lr 1.49e-03 | grad norm 0.28 | 236K tokens/s | about 0.2 h left
+step    150/763 | loss 4.2743 | lr 1.48e-03 | grad norm 0.28 | 237K tokens/s | about 0.2 h left
+  eval step 150: val FineWeb-Edu 4.4370 | val TinyStories 2.6647  <- best, saved | experts: busiest x1.78 of even, quietest x0.55, dead 0
+step    160/763 | loss 4.2396 | lr 1.47e-03 | grad norm 0.25 | 180K tokens/s | about 0.2 h left
+step    170/763 | loss 4.1252 | lr 1.46e-03 | grad norm 0.25 | 234K tokens/s | about 0.2 h left
+step    180/763 | loss 4.0744 | lr 1.45e-03 | grad norm 0.27 | 231K tokens/s | about 0.2 h left
+step    190/763 | loss 4.0579 | lr 1.44e-03 | grad norm 0.27 | 236K tokens/s | about 0.2 h left
+step    200/763 | loss 4.0009 | lr 1.43e-03 | grad norm 0.22 | 237K tokens/s | about 0.2 h left
+  eval step 200: val FineWeb-Edu 4.1445 | val TinyStories 2.3655  <- best, saved | experts: busiest x1.66 of even, quietest x0.57, dead 0
+step    210/763 | loss 3.9558 | lr 1.41e-03 | grad norm 0.34 | 156K tokens/s | about 0.3 h left
+step    220/763 | loss 3.9282 | lr 1.40e-03 | grad norm 0.23 | 236K tokens/s | about 0.2 h left
+step    230/763 | loss 3.8765 | lr 1.38e-03 | grad norm 0.23 | 236K tokens/s | about 0.2 h left
+step    240/763 | loss 3.7897 | lr 1.36e-03 | grad norm 0.22 | 236K tokens/s | about 0.2 h left
+step    250/763 | loss 3.7760 | lr 1.34e-03 | grad norm 0.22 | 236K tokens/s | about 0.2 h left
+  eval step 250: val FineWeb-Edu 3.9235 | val TinyStories 2.1661  <- best, saved | experts: busiest x1.73 of even, quietest x0.59, dead 0
+step    260/763 | loss 3.7412 | lr 1.32e-03 | grad norm 0.21 | 180K tokens/s | about 0.2 h left
+step    270/763 | loss 3.7328 | lr 1.29e-03 | grad norm 0.20 | 234K tokens/s | about 0.2 h left
+step    280/763 | loss 3.6349 | lr 1.27e-03 | grad norm 0.21 | 236K tokens/s | about 0.1 h left
+step    290/763 | loss 3.6642 | lr 1.25e-03 | grad norm 0.21 | 235K tokens/s | about 0.1 h left
+step    300/763 | loss 3.6045 | lr 1.22e-03 | grad norm 0.21 | 236K tokens/s | about 0.1 h left
+  eval step 300: val FineWeb-Edu 3.7758 | val TinyStories 2.0387  <- best, saved | experts: busiest x1.80 of even, quietest x0.61, dead 0
+step    310/763 | loss 3.6369 | lr 1.20e-03 | grad norm 0.20 | 157K tokens/s | about 0.2 h left
+step    320/763 | loss 3.5503 | lr 1.17e-03 | grad norm 0.20 | 235K tokens/s | about 0.1 h left
+step    330/763 | loss 3.6089 | lr 1.14e-03 | grad norm 0.20 | 234K tokens/s | about 0.1 h left
+step    340/763 | loss 3.5523 | lr 1.11e-03 | grad norm 0.19 | 235K tokens/s | about 0.1 h left
+step    350/763 | loss 3.5191 | lr 1.08e-03 | grad norm 0.20 | 235K tokens/s | about 0.1 h left
+  eval step 350: val FineWeb-Edu 3.6656 | val TinyStories 1.9448  <- best, saved | experts: busiest x1.84 of even, quietest x0.62, dead 0
+step    360/763 | loss 3.4787 | lr 1.05e-03 | grad norm 0.19 | 178K tokens/s | about 0.2 h left
+step    370/763 | loss 3.5190 | lr 1.02e-03 | grad norm 0.18 | 234K tokens/s | about 0.1 h left
+step    380/763 | loss 3.4563 | lr 9.91e-04 | grad norm 0.18 | 234K tokens/s | about 0.1 h left
+step    390/763 | loss 3.4499 | lr 9.60e-04 | grad norm 0.18 | 236K tokens/s | about 0.1 h left
+step    400/763 | loss 3.4634 | lr 9.29e-04 | grad norm 0.19 | 234K tokens/s | about 0.1 h left
+  eval step 400: val FineWeb-Edu 3.5857 | val TinyStories 1.8809  <- best, saved | experts: busiest x1.84 of even, quietest x0.62, dead 0
+step    410/763 | loss 3.4208 | lr 8.97e-04 | grad norm 0.18 | 156K tokens/s | about 0.2 h left
+step    420/763 | loss 3.3999 | lr 8.65e-04 | grad norm 0.17 | 233K tokens/s | about 0.1 h left
+step    430/763 | loss 3.3967 | lr 8.33e-04 | grad norm 0.17 | 233K tokens/s | about 0.1 h left
+step    440/763 | loss 3.3778 | lr 8.01e-04 | grad norm 0.17 | 236K tokens/s | about 0.1 h left
+step    450/763 | loss 3.3580 | lr 7.69e-04 | grad norm 0.17 | 235K tokens/s | about 0.1 h left
+  eval step 450: val FineWeb-Edu 3.5204 | val TinyStories 1.8231  <- best, saved | experts: busiest x1.86 of even, quietest x0.62, dead 0
+step    460/763 | loss 3.3197 | lr 7.37e-04 | grad norm 0.18 | 174K tokens/s | about 0.1 h left
+step    470/763 | loss 3.3925 | lr 7.06e-04 | grad norm 0.17 | 235K tokens/s | about 0.1 h left
+step    480/763 | loss 3.3521 | lr 6.74e-04 | grad norm 0.18 | 235K tokens/s | about 0.1 h left
+step    490/763 | loss 3.3072 | lr 6.43e-04 | grad norm 0.17 | 235K tokens/s | about 0.1 h left
+step    500/763 | loss 3.3690 | lr 6.13e-04 | grad norm 0.19 | 236K tokens/s | about 0.1 h left
+  eval step 500: val FineWeb-Edu 3.4665 | val TinyStories 1.7745  <- best, saved | experts: busiest x1.86 of even, quietest x0.62, dead 0
+step    510/763 | loss 3.3345 | lr 5.83e-04 | grad norm 0.18 | 157K tokens/s | about 0.1 h left
+step    520/763 | loss 3.2923 | lr 5.53e-04 | grad norm 0.16 | 234K tokens/s | about 0.1 h left
+step    530/763 | loss 3.2616 | lr 5.24e-04 | grad norm 0.16 | 234K tokens/s | about 0.1 h left
+step    540/763 | loss 3.2892 | lr 4.96e-04 | grad norm 0.17 | 236K tokens/s | about 0.1 h left
+step    550/763 | loss 3.2753 | lr 4.68e-04 | grad norm 0.17 | 236K tokens/s | about 0.1 h left
+  eval step 550: val FineWeb-Edu 3.4219 | val TinyStories 1.7318  <- best, saved | experts: busiest x1.87 of even, quietest x0.62, dead 0
+step    560/763 | loss 3.3283 | lr 4.42e-04 | grad norm 0.16 | 174K tokens/s | about 0.1 h left
+step    570/763 | loss 3.2002 | lr 4.16e-04 | grad norm 0.16 | 233K tokens/s | about 0.1 h left
+step    580/763 | loss 3.2773 | lr 3.91e-04 | grad norm 0.16 | 233K tokens/s | about 0.1 h left
+step    590/763 | loss 3.2127 | lr 3.67e-04 | grad norm 0.16 | 234K tokens/s | about 0.1 h left
+step    600/763 | loss 3.1929 | lr 3.44e-04 | grad norm 0.16 | 235K tokens/s | about 0.1 h left
+  eval step 600: val FineWeb-Edu 3.3871 | val TinyStories 1.6988  <- best, saved | experts: busiest x1.87 of even, quietest x0.61, dead 0
+step    610/763 | loss 3.2074 | lr 3.22e-04 | grad norm 0.16 | 155K tokens/s | about 0.1 h left
+step    620/763 | loss 3.2252 | lr 3.01e-04 | grad norm 0.16 | 235K tokens/s | about 0.0 h left
+step    630/763 | loss 3.2397 | lr 2.82e-04 | grad norm 0.15 | 235K tokens/s | about 0.0 h left
+step    640/763 | loss 3.2494 | lr 2.63e-04 | grad norm 0.17 | 236K tokens/s | about 0.0 h left
+step    650/763 | loss 3.1934 | lr 2.46e-04 | grad norm 0.16 | 235K tokens/s | about 0.0 h left
+  eval step 650: val FineWeb-Edu 3.3580 | val TinyStories 1.6756  <- best, saved | experts: busiest x1.85 of even, quietest x0.60, dead 0
+step    660/763 | loss 3.2313 | lr 2.30e-04 | grad norm 0.15 | 179K tokens/s | about 0.0 h left
+step    670/763 | loss 3.2433 | lr 2.16e-04 | grad norm 0.15 | 234K tokens/s | about 0.0 h left
+step    680/763 | loss 3.2274 | lr 2.03e-04 | grad norm 0.15 | 236K tokens/s | about 0.0 h left
+step    690/763 | loss 3.1691 | lr 1.91e-04 | grad norm 0.16 | 234K tokens/s | about 0.0 h left
+step    700/763 | loss 3.2416 | lr 1.81e-04 | grad norm 0.15 | 236K tokens/s | about 0.0 h left
+  eval step 700: val FineWeb-Edu 3.3368 | val TinyStories 1.6543  <- best, saved | experts: busiest x1.85 of even, quietest x0.59, dead 0
+step    710/763 | loss 3.1918 | lr 1.72e-04 | grad norm 0.15 | 157K tokens/s | about 0.0 h left
+step    720/763 | loss 3.1395 | lr 1.65e-04 | grad norm 0.16 | 231K tokens/s | about 0.0 h left
+step    730/763 | loss 3.1486 | lr 1.59e-04 | grad norm 0.15 | 236K tokens/s | about 0.0 h left
+step    740/763 | loss 3.1421 | lr 1.54e-04 | grad norm 0.16 | 236K tokens/s | about 0.0 h left
+step    750/763 | loss 3.1669 | lr 1.51e-04 | grad norm 0.16 | 235K tokens/s | about 0.0 h left
+  eval step 750: val FineWeb-Edu 3.3206 | val TinyStories 1.6409  <- best, saved | experts: busiest x1.84 of even, quietest x0.61, dead 0
+step    760/763 | loss 3.1339 | lr 1.50e-04 | grad norm 0.16 | 178K tokens/s | about 0.0 h left
+step    763/763 | loss 3.1698 | lr 1.50e-04 | grad norm 0.16 | 235K tokens/s | about 0.0 h left
+Stopped at step 763. Final val FineWeb-Edu 3.3181 | TinyStories 1.6377 | best FineWeb-Edu 3.3181 | experts: busiest x1.86 of even, quietest x0.62, dead 0
+sample: The Future of the Rapids, USA: - The Internet has been updated in many ways by a lot of public and private companies. It has also been a significant success since the Internet had an influence over the past three decades. - The Internet has become increasingly important to the public and it has become the standard in which every day the internet has always been created. - The Internet has become a
