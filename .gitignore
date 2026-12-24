@@ -17,6 +17,8 @@ data/*
 # Colab upload bundle and test runs
 mini-gpt.zip
 mini-gpt-exp.zip
+mini-gpt-moe.zip
+mini-gpt-moe-speed.zip
 results/smoke_test/
 
 # Hugging Face release package (weights + model card), uploaded to rasheq/mini-gpt-30m

@@ -95,7 +95,7 @@ improved on. Their code is in the [v1.1.0 release](https://github.com/Mohamedras
 | `chat.py` | Type a start, the model continues it |
 | `export_onnx.py` | ONNX copy of the released model for the browser demo, with checks |
 | `hf_space/` | The browser demo (static Hugging Face Space) |
-| `experiments/` | The Qwen3.5 feature tests that chose the v2 design: code, Colab notebooks, results, learnings |
+| `experiments/` | The Qwen3.5 feature tests that chose the v2 design, plus Mixture of Experts tests: code, Colab notebooks, results, learnings |
 
 ## Run it
 

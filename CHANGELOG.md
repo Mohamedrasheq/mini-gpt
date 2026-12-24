@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.1.0 — 2026-12-24
+
+Mixture of Experts tests on top of v2, in `experiments/`. The model is still v2 and unchanged.
+
+### Results
+
+- Four MoE designs, each using the same 1408 feed-forward units per token as dense v2, trained for
+  200M tokens: all beat dense by 0.11–0.12 validation loss. Best: 16 experts, pick 4 (3.431 → 3.309).
+- About 2.4× slower than dense at this size, so with the same GPU time dense still wins.
+  The routing around the experts is the bottleneck, not the expert math.
+
+### Added
+
+- `experiments/model.py`: MoE feed-forward with a top-k router, optional shared expert, aux-loss or
+  loss-free bias balancing, and three ways to compute the experts (loop, padded, grouped matmul).
+- `experiments/train.py`: MoE flags, automatic batch size from GPU memory, and a retry with a smaller
+  batch if memory runs out.
+- `experiments/colab_moe.ipynb`, `experiments/colab_moe_speed.ipynb`, and the logs of runs M1–M4.
+
 ## 3.0.0 — 2026-12-18
 
 v2 of the model: model 7 plus QK-norm and an attention output gate, both from Qwen3.5, trained on
